@@ -509,6 +509,8 @@ class ProductOfferMerchantPortalGuiDependencyProvider extends AbstractBundleDepe
     }
 
     /**
+     * @api
+     *
      * @return array<\Spryker\Zed\ProductOfferMerchantPortalGuiExtension\Dependency\Plugin\ProductTableExpanderPluginInterface>
      */
     protected function getProductTableExpanderPlugins(): array
@@ -517,6 +519,8 @@ class ProductOfferMerchantPortalGuiDependencyProvider extends AbstractBundleDepe
     }
 
     /**
+     * @api
+     *
      * @return list<\Spryker\Zed\ProductOfferMerchantPortalGuiExtension\Dependency\Plugin\ProductOfferFormExpanderPluginInterface>
      */
     protected function getProductOfferFormExpanderPlugins(): array
@@ -525,6 +529,8 @@ class ProductOfferMerchantPortalGuiDependencyProvider extends AbstractBundleDepe
     }
 
     /**
+     * @api
+     *
      * @return list<\Spryker\Zed\ProductOfferMerchantPortalGuiExtension\Dependency\Plugin\ProductOfferFormViewExpanderPluginInterface>
      */
     protected function getProductOfferFormViewExpanderPlugins(): array
