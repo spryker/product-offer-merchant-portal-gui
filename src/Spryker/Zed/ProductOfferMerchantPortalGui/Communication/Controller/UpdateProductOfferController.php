@@ -11,6 +11,7 @@ use Generated\Shared\Transfer\PriceProductOfferCollectionTransfer;
 use Generated\Shared\Transfer\PriceProductOfferTransfer;
 use Generated\Shared\Transfer\ProductAbstractTransfer;
 use Generated\Shared\Transfer\ProductConcreteTransfer;
+use Generated\Shared\Transfer\ProductOfferCriteriaTransfer;
 use Generated\Shared\Transfer\ProductOfferFormViewCollectionTransfer;
 use Generated\Shared\Transfer\ProductOfferResponseTransfer;
 use Symfony\Component\Form\FormInterface;
@@ -237,14 +238,36 @@ class UpdateProductOfferController extends AbstractProductOfferController
         return array_merge($responseData, $zedUiFormResponseTransfer->toArray());
     }
 
+    /**
+     * @throws \Symfony\Component\HttpKernel\Exception\NotFoundHttpException
+     */
     public function priceTableDataAction(Request $request): Response
     {
         $idProductOffer = (int)$request->get(static::PARAM_ID_PRODUCT_OFFER);
+
+        if (!$this->isProductOfferOwnedByCurrentMerchant($idProductOffer)) {
+            throw new NotFoundHttpException(sprintf('Product offer is not found for id %d.', $idProductOffer));
+        }
 
         return $this->getFactory()->getGuiTableHttpDataRequestExecutor()->execute(
             $request,
             $this->getFactory()->createProductOfferPriceTableDataProvider($idProductOffer),
             $this->getFactory()->createPriceProductOfferUpdateGuiTableConfigurationProvider()->getConfiguration($idProductOffer, []),
         );
+    }
+
+    protected function isProductOfferOwnedByCurrentMerchant(int $idProductOffer): bool
+    {
+        $merchantReference = $this->getFactory()
+            ->getMerchantUserFacade()
+            ->getCurrentMerchantUser()
+            ->getMerchantOrFail()
+            ->getMerchantReferenceOrFail();
+
+        $productOfferCriteriaTransfer = (new ProductOfferCriteriaTransfer())
+            ->setIdProductOffer($idProductOffer)
+            ->addMerchantReference($merchantReference);
+
+        return $this->getFactory()->getProductOfferFacade()->findOne($productOfferCriteriaTransfer) !== null;
     }
 }
